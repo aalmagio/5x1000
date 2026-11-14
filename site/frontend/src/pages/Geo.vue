@@ -13,7 +13,7 @@
         </select>
         <select v-model="categoriaSel" class="input-field" @change="loadRegioni">
           <option value="">Tutte le categorie</option>
-          <option v-for="c in categorie" :key="c.slug" :value="c.slug">{{ c.label }}</option>
+          <option v-for="c in categorie" :key="c" :value="c">{{ c.replace(/_/g, ' ') }}</option>
         </select>
       </div>
     </div>
