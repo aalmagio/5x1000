@@ -47,17 +47,21 @@
       <!-- Tile map + ranking regioni affiancati su desktop -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
 
-        <!-- Tile cartogram -->
+        <!-- Mappa coropletica: regioni, click → province -->
         <div class="card">
-          <RegionTileMap
-            :data="tileData"
-            title="Importo erogato per regione"
-            :subtitle="`Anno ${annoSel}`"
+          <ItalyMap
+            :regioni="tileData"
+            :province="provinceMap"
+            :regione-sel="regioneSel"
+            :provincia-sel="provinciaSel"
+            :title="regioneSel ? `Province — ${regioneSel}` : 'Importo erogato per regione'"
+            :subtitle="regioneSel ? `Anno ${annoSel} · clic su una provincia per i comuni` : `Anno ${annoSel} · clic su una regione per le province`"
             color-low="#dbeafe"
             color-high="#1e40af"
-            label-low="minore"
-            label-high="maggiore"
             :format-fn="formatEurShort"
+            @select-regione="selectRegione"
+            @select-provincia="selectProvincia"
+            @clear="clearRegione"
           />
         </div>
 
@@ -181,7 +185,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { fetchGeo } from '@/api/client'
-import RegionTileMap from '@/components/RegionTileMap.vue'
+import ItalyMap from '@/components/ItalyMap.vue'
 import { useMetaStore } from '@/stores/meta'
 
 const meta = useMetaStore()
@@ -280,7 +284,11 @@ async function selectProvincia(prov) {
 
 // ── Computed ──────────────────────────────────────────────────────────────────
 const tileData = computed(() =>
-  (data.value?.per_regione ?? []).map(r => ({ regione: r.regione, value: r.importo_totale }))
+  (data.value?.per_regione ?? []).map(r => ({ regione: r.regione, value: r.importo_totale, n_enti: r.n_enti }))
+)
+
+const provinceMap = computed(() =>
+  province.value.map(p => ({ provincia: p.provincia, value: p.importo_totale, n_enti: p.n_enti }))
 )
 
 const maxImporto = computed(() => {
