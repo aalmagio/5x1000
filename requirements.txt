@@ -16,7 +16,7 @@ xlsxwriter>=3.1.0
 PyYAML>=6.0
 
 # --- Database (db_updater.py, pipeline.py) ---
-pymysql>=1.1.0
+pymysql>=1.1.1
 
 # --- Export Google Sheets (gsheets.py) ---
 # Installare solo se si usa l'export su Sheets/Looker Studio
