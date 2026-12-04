@@ -2550,17 +2550,27 @@ SCHEMA;
     $resp = curl_exec($ch);
     $cerr = curl_error($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $cno  = curl_errno($ch);
+    $sec  = round(curl_getinfo($ch, CURLINFO_TOTAL_TIME), 1);
     curl_close($ch);
 
+    // Contesto per il log del server; il messaggio al client resta generico.
+    $ctx = "url=$base model=$model durata={$sec}s";
+
     if ($resp === false || $cerr) {
+        error_log("[api.php] NLQ Ollama cURL errore $cno: $cerr | $ctx");
         err('Modello AI non raggiungibile. Assicurarsi che Ollama sia avviato sul server.', 503);
     }
     if ($code !== 200) {
+        error_log("[api.php] NLQ Ollama HTTP $code: " . substr((string)$resp, 0, 300) . " | $ctx");
         err("Ollama ha risposto con errore HTTP $code.", 503);
     }
 
     $data = json_decode($resp, true);
-    if (!isset($data['response'])) err('Risposta Ollama non valida.', 503);
+    if (!isset($data['response'])) {
+        error_log('[api.php] NLQ Ollama risposta non valida: ' . substr((string)$resp, 0, 300) . " | $ctx");
+        err('Risposta Ollama non valida.', 503);
+    }
 
     $sql = trim($data['response']);
     $sql = preg_replace('/^```(?:sql)?\s*/i', '', $sql);
