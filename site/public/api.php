@@ -2533,6 +2533,8 @@ SCHEMA;
         'system'  => 'Sei un assistente che genera SOLO query SELECT MySQL valide. Non aggiungere spiegazioni, commenti, markdown o backtick. Rispondi UNICAMENTE con la query SQL su una o più righe.',
         'prompt'  => $schema . "\nDomanda: $domanda\nSQL:",
         'stream'  => false,
+        // Modello sempre in memoria: evita ricaricamento e rilettura del prompt
+        'keep_alive' => -1,
         'options' => ['temperature' => 0, 'num_predict' => 500],
     ]);
 
@@ -2544,7 +2546,7 @@ SCHEMA;
         CURLOPT_POSTFIELDS     => $payload,
         CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 120,
+        CURLOPT_TIMEOUT        => 300,
         CURLOPT_CONNECTTIMEOUT => 5,
     ]);
     $resp = curl_exec($ch);
@@ -2645,7 +2647,7 @@ function _nlq_validate_sql(string $sql): string {
 }
 
 function action_nlq(): void {
-    set_time_limit(180); // generazione SQL su CPU può richiedere >60s
+    set_time_limit(330); // a freddo, su CPU, la generazione SQL supera i 200s
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') err('Usa POST per questa azione.', 405);
 
     // Supporta sia JSON body che form-encoded

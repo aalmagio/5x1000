@@ -85,7 +85,7 @@ export const nlqQuery = (token, q) =>
   api.post('', { token, q }, {
     params: { action: 'nlq' },
     headers: { 'Content-Type': 'application/json' },
-    timeout: 180_000,
+    timeout: 330_000,
   })
 
 // Lead generation: salva email prima del download
