@@ -2504,7 +2504,15 @@ TABLE runts  (Registro Unico Terzo Settore)
   sede_prov          CHAR(3)
   data_iscrizione    DATE
 
+REGOLE per i confronti tra anni (self-join su enti):
+  - indica ENTRAMBI gli anni come costanti: e1.anno = 2024 e e2.anno = 2025
+  - non usare calcoli sulla colonna anno nel join (NO e1.anno = e2.anno - 1)
+  - nelle percentuali escludi i divisori a zero (e1.n_scelte > 0)
+
 ESEMPI:
+
+Domanda: enti con la maggiore crescita percentuale di scelte tra 2024 e 2025
+SQL: SELECT e2.denominazione, e1.n_scelte AS scelte_2024, e2.n_scelte AS scelte_2025, ROUND((e2.n_scelte - e1.n_scelte) / e1.n_scelte * 100, 1) AS crescita_percentuale FROM enti e1 JOIN enti e2 ON e2.cod_fiscale = e1.cod_fiscale AND e2.anno = 2025 WHERE e1.anno = 2024 AND e1.n_scelte > 0 AND e2.n_scelte > 100 ORDER BY crescita_percentuale DESC LIMIT 50
 
 Domanda: top 10 enti per importo nel 2024
 SQL: SELECT denominazione, categoria_principale, importo_totale, n_scelte FROM enti WHERE anno = 2024 ORDER BY importo_totale DESC LIMIT 10
